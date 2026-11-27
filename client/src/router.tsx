@@ -22,7 +22,7 @@ const router = createBrowserRouter([
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/matchs" replace /> },
+      { index: true, element: <Navigate to="/games" replace /> },
       { path: "games", element: <UpcomingGamesPage /> },
       { path: "my-account", element: <AccountPage /> },
       { path: "contact", element: <ContactPage /> },
@@ -32,7 +32,7 @@ const router = createBrowserRouter([
       { path: "sign-in", element: <LoginPage /> },
       { path: "sign-up", element: <RegisterPage /> },
       { path: "results", element: <ResultsPage /> },
-      { path: "terms-of-us", element: <TermsPage /> },
+      { path: "terms", element: <TermsPage /> },
       {
         path: "admin",
         children: [
