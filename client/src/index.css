@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  /** COLOR **/
+  --color-*: initial;
+  --color-white: #FFFFFF;
+  --color-transparent: transparent;
+  --color-ink: #121a1f;
+  --color-lucarne: #1fc85a;
+  --color-lucarne-dark: #0e7a3a;
+  --color-success-bg: #e8f8ee;
+  --color-gray-50: #f4f6f7;
+  --color-gray-100: #e6eaec;
+  --color-gray-200: #d5dbdf;
+  --color-gray-400: #8a969d;
+  --color-gray-500: #6b7780;
+  --color-gray-600: #56636b;
+  --color-gray-800: #2a343a;
+  --color-error: #c0262d;
+  --color-error-strong: #a81f25;
+  --color-error-bg: #fdecec;
+  --color-warning: #9a5c00;
+  --color-warning-border: #b86e00;
+  --color-warning-bg: #fff4e0;
+  --color-info: #1f5fbf;
+  --color-info-strong: #1a4f9e;
+  --color-info-bg: #eaf1fc;
+
+  /** FONT **/
+  --font-display: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /** BREAKPOINTS **/
+ --breakpoint-md: initial;
+ --breakpoint-2xl: initial;
+
+  /** RADIUS **/
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+
+  /** CARD **/
+  --text-score-card: 1.375rem;
+  --text-score-detail: 3rem;
+  --text-score-detail-lg: 4rem;
+  --text-score-counter: 2rem;
+
+  /** SHADOWS **/
+  --shadow-card: 0 4px 12px rgba(18, 26, 31, 0.12);
+  --shadow-dialog: 0 12px 32px rgba(18, 26, 31, 0.22);
+
+  /** BREAKPOINTS **/
+  --md-*: initial;
+  --2xl-*: initial;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-gray-50);
+    color: var(--color-ink);
+  }
+}
