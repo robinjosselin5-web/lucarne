@@ -17,13 +17,8 @@ import RegisterPage from "./pages/RegisterPage";
 import ResultsPage from "./pages/ResultsPage";
 import TermsPage from "./pages/TermsPage";
 import UpcomingGamesPage from "./pages/UpcomingGamesPage";
-import {
-  type PageKey,
-  defaultLang,
-  languages,
-  pathTo,
-  paths,
-} from "./routes/paths";
+import { type PageKey, languages, pathTo, paths } from "./routes/paths";
+import { detectBrowserLang } from "./routes/useLang";
 
 // Une page (clé de la table) = un composant
 const pages: Record<PageKey, ReactElement> = {
@@ -61,11 +56,12 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to={pathTo("games", defaultLang)} replace />,
+        element: <Navigate to={pathTo("games", detectBrowserLang())} replace />,
       },
       ...localizedRoutes,
       {
         path: "admin",
+        handle: { lang: "fr" },
         children: [
           { index: true, element: <Navigate to="/admin/scores" replace /> },
           { path: "scores", element: <AdminScoresPage /> },

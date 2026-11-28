@@ -1,48 +1,51 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
-import { type Lang, type PageKey, pathTo } from "../routes/paths";
+import { type PageKey, pathTo } from "../routes/paths";
+import { useLang } from "../routes/useLang";
 
 type Role = "visitor" | "member" | "contributor" | "admin";
 
 // "admin" n'est pas dans la table : l'administration n'a pas de chemin traduit
-type NavItem = { page: PageKey | "admin"; label: string };
+type NavItem = { page: PageKey | "admin"; labelKey: string };
 
 const links: Record<Role, NavItem[]> = {
   visitor: [
-    { page: "games", label: "Matchs" },
-    { page: "results", label: "Résultats" },
-    { page: "contact", label: "Contact" },
-    { page: "signIn", label: "Connexion" },
-    { page: "signUp", label: "Inscription" },
+    { page: "games", labelKey: "nav.games" },
+    { page: "results", labelKey: "nav.results" },
+    { page: "contact", labelKey: "nav.contact" },
+    { page: "signIn", labelKey: "nav.signIn" },
+    { page: "signUp", labelKey: "nav.signUp" },
   ],
   member: [
-    { page: "games", label: "Matchs" },
-    { page: "results", label: "Résultats" },
-    { page: "contact", label: "Contact" },
-    { page: "becomeContributor", label: "Devenir contributeur" },
-    { page: "account", label: "Mon compte" },
+    { page: "games", labelKey: "nav.games" },
+    { page: "results", labelKey: "nav.results" },
+    { page: "contact", labelKey: "nav.contact" },
+    { page: "becomeContributor", labelKey: "nav.becomeContributor" },
+    { page: "account", labelKey: "nav.account" },
   ],
   contributor: [
-    { page: "games", label: "Matchs" },
-    { page: "results", label: "Résultats" },
-    { page: "contact", label: "Contact" },
-    { page: "account", label: "Mon compte" },
+    { page: "games", labelKey: "nav.games" },
+    { page: "results", labelKey: "nav.results" },
+    { page: "contact", labelKey: "nav.contact" },
+    { page: "account", labelKey: "nav.account" },
   ],
   admin: [
-    { page: "games", label: "Matchs" },
-    { page: "results", label: "Résultats" },
-    { page: "contact", label: "Contact" },
-    { page: "account", label: "Mon compte" },
-    { page: "admin", label: "Administration" },
+    { page: "games", labelKey: "nav.games" },
+    { page: "results", labelKey: "nav.results" },
+    { page: "contact", labelKey: "nav.contact" },
+    { page: "account", labelKey: "nav.account" },
+    { page: "admin", labelKey: "nav.admin" },
   ],
 };
 
 const role: Role = "visitor"; // temporaire, remplacé à l'US connexion
-const lang: Lang = "fr"; // temporaire, remplacé par la langue courante à la 3.8.3
 
 function Header() {
   const [isOpen, setIsOpen] = useState(false);
+  const lang = useLang();
+  const { t } = useTranslation();
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 bg-white p-4">
@@ -56,7 +59,7 @@ function Header() {
         type="button"
         className="lg:hidden"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
+        aria-label={isOpen ? t("menu.close") : t("menu.open")}
         aria-expanded={isOpen}
       >
         {isOpen ? (
@@ -77,7 +80,7 @@ function Header() {
             }
             onClick={() => setIsOpen(false)}
           >
-            {link.label}
+            {t(link.labelKey)}
           </NavLink>
         ))}
       </nav>

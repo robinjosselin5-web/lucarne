@@ -1,15 +1,20 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { type Lang, pathTo } from "../routes/paths";
-
-const lang: Lang = "fr"; // temporaire, remplacé par la langue courante à la 3.8.3
+import { pathTo } from "../routes/paths";
+import { useLang } from "../routes/useLang";
 
 function NotFoundPage() {
+  const lang = useLang();
+  const { t } = useTranslation();
+
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="font-display font-extrabold text-3xl">Page introuvable</h1>
-      <p>Cette page n'existe pas ou a été déplacée.</p>
+      <h1 className="font-display font-extrabold text-3xl">
+        {t("notFound.title")}
+      </h1>
+      <p>{t("notFound.text")}</p>
       <Link to={pathTo("games", lang)} className="text-lucarne-dark underline">
-        Retour aux matchs
+        {t("notFound.back")}
       </Link>
     </section>
   );
