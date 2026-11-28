@@ -41,4 +41,8 @@ describe("pathTo", () => {
   it("lève une erreur si un paramètre manque", () => {
     expect(() => pathTo("gameDetail", "fr")).toThrow(/id/);
   });
+
+  it("donne /en/legal-notice pour les mentions légales en anglais", () => {
+    expect(pathTo("legalNotice", "en")).toBe("/en/legal-notice");
+  });
 });
