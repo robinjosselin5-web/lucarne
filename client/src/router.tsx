@@ -36,6 +36,7 @@ const router = createBrowserRouter([
       {
         path: "admin",
         children: [
+          { index: true, element: <Navigate to="/admin/scores" replace /> },
           { path: "scores", element: <AdminScoresPage /> },
           { path: "games", element: <AdminGamesPage /> },
           { path: "messages", element: <AdminMessagesPage /> },
