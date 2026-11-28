@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { pathTo } from "../routes/paths";
 import { useLang } from "../routes/useLang";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 function Footer() {
   const lang = useLang();
@@ -15,6 +16,7 @@ function Footer() {
         <Link to={pathTo("contact", lang)}>{t("footer.contact")}</Link>
       </nav>
       <p>© 2026 Lucarne</p>
+      <LanguageSwitcher />
     </footer>
   );
 }

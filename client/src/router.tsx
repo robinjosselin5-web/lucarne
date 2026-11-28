@@ -61,7 +61,7 @@ const router = createBrowserRouter([
       ...localizedRoutes,
       {
         path: "admin",
-        handle: { lang: "fr" },
+        handle: { lang: "fr", fixedLang: true },
         children: [
           { index: true, element: <Navigate to="/admin/scores" replace /> },
           { path: "scores", element: <AdminScoresPage /> },
