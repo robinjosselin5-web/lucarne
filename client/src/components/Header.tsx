@@ -1,39 +1,45 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router";
+import { type Lang, type PageKey, pathTo } from "../routes/paths";
+
 type Role = "visitor" | "member" | "contributor" | "admin";
 
-const links: Record<Role, { to: string; label: string }[]> = {
+// "admin" n'est pas dans la table : l'administration n'a pas de chemin traduit
+type NavItem = { page: PageKey | "admin"; label: string };
+
+const links: Record<Role, NavItem[]> = {
   visitor: [
-    { to: "/games", label: "Matchs" },
-    { to: "/results", label: "Résultats" },
-    { to: "/contact", label: "Contact" },
-    { to: "/sign-in", label: "Connexion" },
-    { to: "/sign-up", label: "Inscription" },
+    { page: "games", label: "Matchs" },
+    { page: "results", label: "Résultats" },
+    { page: "contact", label: "Contact" },
+    { page: "signIn", label: "Connexion" },
+    { page: "signUp", label: "Inscription" },
   ],
   member: [
-    { to: "/games", label: "Matchs" },
-    { to: "/results", label: "Résultats" },
-    { to: "/contact", label: "Contact" },
-    { to: "/become-contributor", label: "Devenir contributeur" },
-    { to: "/my-account", label: "Mon compte" },
+    { page: "games", label: "Matchs" },
+    { page: "results", label: "Résultats" },
+    { page: "contact", label: "Contact" },
+    { page: "becomeContributor", label: "Devenir contributeur" },
+    { page: "account", label: "Mon compte" },
   ],
   contributor: [
-    { to: "/games", label: "Matchs" },
-    { to: "/results", label: "Résultats" },
-    { to: "/contact", label: "Contact" },
-    { to: "/my-account", label: "Mon compte" },
+    { page: "games", label: "Matchs" },
+    { page: "results", label: "Résultats" },
+    { page: "contact", label: "Contact" },
+    { page: "account", label: "Mon compte" },
   ],
   admin: [
-    { to: "/games", label: "Matchs" },
-    { to: "/results", label: "Résultats" },
-    { to: "/contact", label: "Contact" },
-    { to: "/my-account", label: "Mon compte" },
-    { to: "/admin", label: "Administration" },
+    { page: "games", label: "Matchs" },
+    { page: "results", label: "Résultats" },
+    { page: "contact", label: "Contact" },
+    { page: "account", label: "Mon compte" },
+    { page: "admin", label: "Administration" },
   ],
 };
 
 const role: Role = "visitor"; // temporaire, remplacé à l'US connexion
+const lang: Lang = "fr"; // temporaire, remplacé par la langue courante à la 3.8.3
 
 function Header() {
   const [isOpen, setIsOpen] = useState(false);
@@ -41,7 +47,7 @@ function Header() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 bg-white p-4">
       <NavLink
-        to="/games"
+        to={pathTo("games", lang)}
         className="font-display text-2xl font-black text-lucarne"
       >
         Lucarne
@@ -64,8 +70,8 @@ function Header() {
       >
         {links[role].map((link) => (
           <NavLink
-            key={link.to}
-            to={link.to}
+            key={link.page}
+            to={link.page === "admin" ? "/admin" : pathTo(link.page, lang)}
             className={({ isActive }) =>
               isActive ? "text-lucarne" : "text-ink"
             }

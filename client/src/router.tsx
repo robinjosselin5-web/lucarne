@@ -1,4 +1,5 @@
-import { Navigate, createBrowserRouter } from "react-router";
+import type { ReactElement } from "react";
+import { Navigate, type RouteObject, createBrowserRouter } from "react-router";
 import Layout from "./components/Layout";
 import AccountPage from "./pages/AccountPage";
 import AdminGamesPage from "./pages/AdminGamesPage";
@@ -16,23 +17,53 @@ import RegisterPage from "./pages/RegisterPage";
 import ResultsPage from "./pages/ResultsPage";
 import TermsPage from "./pages/TermsPage";
 import UpcomingGamesPage from "./pages/UpcomingGamesPage";
+import {
+  type PageKey,
+  defaultLang,
+  languages,
+  pathTo,
+  paths,
+} from "./routes/paths";
+
+// Une page (clé de la table) = un composant
+const pages: Record<PageKey, ReactElement> = {
+  games: <UpcomingGamesPage />,
+  gameDetail: <GameDetailPage />,
+  results: <ResultsPage />,
+  signIn: <LoginPage />,
+  signUp: <RegisterPage />,
+  account: <AccountPage />,
+  becomeContributor: <ContributorRequestPage />,
+  contact: <ContactPage />,
+  terms: <TermsPage />,
+  legalNotice: <LegalNoticePage />,
+};
+
+// Pour chaque langue : /fr/... et /en/...
+const localizedRoutes: RouteObject[] = languages.map((lang) => ({
+  path: lang,
+  handle: { lang },
+  children: [
+    { index: true, element: <Navigate to={pathTo("games", lang)} replace /> },
+    ...(Object.keys(paths) as PageKey[]).map((page) => ({
+      path: paths[page][lang],
+      element: pages[page],
+      handle: { lang, page },
+    })),
+    { path: "*", element: <NotFoundPage /> },
+  ],
+}));
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/games" replace /> },
-      { path: "games", element: <UpcomingGamesPage /> },
-      { path: "my-account", element: <AccountPage /> },
-      { path: "contact", element: <ContactPage /> },
-      { path: "become-contributor", element: <ContributorRequestPage /> },
-      { path: "games/:id", element: <GameDetailPage /> },
-      { path: "legal-notice", element: <LegalNoticePage /> },
-      { path: "sign-in", element: <LoginPage /> },
-      { path: "sign-up", element: <RegisterPage /> },
-      { path: "results", element: <ResultsPage /> },
-      { path: "terms", element: <TermsPage /> },
+      {
+        index: true,
+        element: <Navigate to={pathTo("games", defaultLang)} replace />,
+      },
+      ...localizedRoutes,
       {
         path: "admin",
         children: [
