@@ -11,3 +11,4 @@ node_modules
 # Fichiers générés ;
 dist
 coverage
+*.session.sql

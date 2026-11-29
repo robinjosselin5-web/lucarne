@@ -2,7 +2,7 @@
 -- Ordre de création : les tables référencées avant celles qui les référencent.
 -- Aucune donnée ici : les données de démonstration sont dans les seeders.
 
-CREATE TABLE `user` (
+CREATE TABLE IF NOT EXISTS `user` (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   pseudo VARCHAR(50) NOT NULL,
   email VARCHAR(255) NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE `user` (
   UNIQUE KEY uq_user_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE team (
+CREATE TABLE IF NOT EXISTS team (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
   city VARCHAR(100) NULL,
@@ -23,7 +23,7 @@ CREATE TABLE team (
   UNIQUE KEY uq_team_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE game (
+CREATE TABLE IF NOT EXISTS game (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   game_date DATETIME NOT NULL,
   location VARCHAR(150) NULL,
@@ -41,7 +41,7 @@ CREATE TABLE game (
   CONSTRAINT chk_game_teams CHECK (home_team_id <> away_team_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE score_proposal (
+CREATE TABLE IF NOT EXISTS score_proposal (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   home_score TINYINT UNSIGNED NOT NULL,
   away_score TINYINT UNSIGNED NOT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE score_proposal (
   CONSTRAINT fk_score_proposal_user FOREIGN KEY (user_id) REFERENCES `user` (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE contributor_request (
+CREATE TABLE IF NOT EXISTS contributor_request (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   motivation TEXT NOT NULL,
   status ENUM('en_attente', 'acceptee', 'refusee') NOT NULL DEFAULT 'en_attente',
@@ -64,7 +64,7 @@ CREATE TABLE contributor_request (
   CONSTRAINT fk_contributor_request_user FOREIGN KEY (user_id) REFERENCES `user` (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE contact_message (
+CREATE TABLE IF NOT EXISTS contact_message (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(255) NOT NULL,
