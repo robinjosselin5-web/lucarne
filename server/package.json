@@ -7,7 +7,7 @@
     "db:seed": "tsx ./bin/seed",
     "db:reset": "tsx ./bin/reset",
     "start": "tsx ./src/main",
-    "test": "jest --verbose"
+    "test": "jest --runInBand"
   },
   "dependencies": {
     "argon2": "^0.45.2",
@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
+    "@jest/globals": "^29.7.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.1",
