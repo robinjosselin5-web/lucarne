@@ -47,18 +47,41 @@ if (fs.existsSync(clientBuildPath)) {
 }
 
 /* 7. Gestionnaire d'erreurs : TOUJOURS en dernier */
-const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
-  const status = err instanceof HttpError ? err.status : 500;
 
-  if (status === 500) {
-    console.error(`${req.method} ${req.originalUrl}`, err);
+// Traduit une erreur connue en HttpError ; null si l'erreur est inattendue (un bug).
+const toHttpError = (err: unknown): HttpError | null => {
+  if (err instanceof HttpError) {
+    return err;
   }
 
-  res.status(status).json({
-    error: status === 500 ? "INTERNAL_ERROR" : err.message,
-    ...(process.env.NODE_ENV !== "production" && status === 500
-      ? { stack: err.stack }
-      : {}),
+  // Erreurs levées par express.json() (bibliothèque body-parser)
+  const type = (err as { type?: string }).type;
+
+  if (type === "entity.parse.failed") {
+    return new HttpError(400, "INVALID_JSON");
+  }
+  if (type === "entity.too.large") {
+    return new HttpError(413, "PAYLOAD_TOO_LARGE");
+  }
+
+  return null;
+};
+
+const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  const httpError = toHttpError(err);
+
+  // Erreur prévue : on renvoie son code, sans rien journaliser
+  if (httpError) {
+    res.status(httpError.status).json({ error: httpError.message });
+    return;
+  }
+
+  // Erreur imprévue : c'est un bug, on le journalise
+  console.error(`${req.method} ${req.originalUrl}`, err);
+
+  res.status(500).json({
+    error: "INTERNAL_ERROR",
+    ...(process.env.NODE_ENV !== "production" ? { stack: err.stack } : {}),
   });
 };
 
