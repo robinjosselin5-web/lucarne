@@ -12,6 +12,9 @@ import type { AbstractSeeder } from "../database/fixtures/AbstractSeeder";
 const fixturesPath = path.join(__dirname, "../database/fixtures");
 
 const seed = async () => {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("db:seed est interdit en production");
+  }
   try {
     const dependencyMap: { [key: string]: AbstractSeeder } = {};
 
@@ -22,7 +25,7 @@ const seed = async () => {
 
     for (const filePath of filePaths) {
       const { default: SeederClass } = await import(
-	`file://${path.join(fixturesPath, filePath)}`
+        `file://${path.join(fixturesPath, filePath)}`
       );
 
       const seeder = new SeederClass() as AbstractSeeder;
@@ -72,16 +75,18 @@ const seed = async () => {
     }
 
     // Close the database connection
-    database.end();
+    await database.end();
 
     console.info(
       `${process.env.DB_NAME} filled from '${path.normalize(fixturesPath)}' 🌱`,
     );
   } catch (err) {
-    const { message, stack } = err as Error;
-    console.error("Error filling the database:", message, stack);
+    await database.end();
+    throw err;
   }
 };
 
-// Run the seed function
-seed();
+seed().catch((err: Error) => {
+  console.error("Échec du seed :", err.message);
+  process.exit(1);
+});
