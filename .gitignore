@@ -12,3 +12,4 @@ node_modules
 dist
 coverage
 *.session.sql
+log_vps_lucarne.txt
