@@ -8,6 +8,12 @@ import router from "./router";
 import { HttpError } from "./utils/HttpError";
 
 const app = express();
+/* 0. Derrière un reverse proxy (Traefik en production) : faire confiance
+      à ses en-têtes X-Forwarded-* pour req.ip et req.secure.
+      Jamais sans proxy : un visiteur pourrait falsifier ces en-têtes. */
+if (process.env.TRUST_PROXY) {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY));
+}
 
 /* 1. En-têtes de sécurité */
 app.use(helmet());
