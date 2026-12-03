@@ -1,3 +1,17 @@
-node_modules
-dist
-.env
+# Dépendances : réinstallées dans l'image
+**/node_modules
+
+# Fichiers générés : reconstruits dans l'image
+**/dist
+**/coverage
+
+# Secrets : JAMAIS dans une image
+**/.env
+**/.env.*
+
+# Inutile à l'exécution
+.git
+.github
+.git-hooks
+**/tests
+*.md
