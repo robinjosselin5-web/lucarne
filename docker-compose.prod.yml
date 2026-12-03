@@ -1,31 +1,63 @@
-version: "3.4"
+# Lucarne en production, derrière Traefik (voir deploy/traefik).
+# Sur le VPS : /opt/lucarne/docker-compose.yml + /opt/lucarne/.env
+# Pas de "ports:" : seul Traefik est joignable depuis Internet.
+
+name: lucarne
 
 services:
-  web:
-    build: .
-    container_name: ${PROJECT_NAME:-project}-web
-    env_file:
-      - ../envs/.env-${GITHUB_REPOSITORY_NAME}
-    command: sh -c "npm run build && npm run start"
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
     environment:
-      APP_PORT: 3310
-      APP_SECRET: ${APP_SECRET:-123456789}
-      DB_HOST: ${DATABASE_SUBDOMAIN_NAME}-db
-      DB_PORT: 3306
-      DB_USER: ${USER_NAME}
-      DB_PASSWORD: ${USER_PASSWORD}
-      DB_NAME: ${DB_NAME}
-      VITE_API_URL: ""
-      PROJECT_NAME_SPECIFIC_SAMPLE: ${PROJECT_NAME_SPECIFIC_SAMPLE}
+      MYSQL_DATABASE: ${DB_NAME:?DB_NAME manquant dans .env}
+      MYSQL_USER: ${DB_USER:?DB_USER manquant dans .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD manquant dans .env}
+    volumes:
+      - db-data:/var/lib/mysql
     networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE manquant dans .env}
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      APP_PORT: 3310
+      APP_SECRET: ${APP_SECRET:?APP_SECRET manquant dans .env}
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      TRUST_PROXY: 1
+    networks:
+      - backend
       - proxy
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.${PROJECT_NAME:-project}-secure.entrypoints=websecure"
-      - "traefik.http.routers.${PROJECT_NAME:-project}-secure.rule=Host(`${PROJECT_NAME:-project}.${HOST:-localhost}`)"
-      - "traefik.http.services.${PROJECT_NAME:-project}.loadbalancer.server.port=3310"
+      - traefik.enable=true
+      - traefik.http.routers.lucarne.rule=Host(`${APP_DOMAIN:?APP_DOMAIN manquant dans .env}`) || Host(`www.${APP_DOMAIN}`)
+      - traefik.http.routers.lucarne.entrypoints=websecure
+      - traefik.http.routers.lucarne.middlewares=lucarne-www-to-apex
+      - traefik.http.middlewares.lucarne-www-to-apex.redirectregex.regex=^https://www\.(.+)
+      - traefik.http.middlewares.lucarne-www-to-apex.redirectregex.replacement=https://$${1}
+      - traefik.http.middlewares.lucarne-www-to-apex.redirectregex.permanent=true
+      - traefik.http.services.lucarne.loadbalancer.server.port=3310
 
 networks:
+  backend:
+    internal: true
   proxy:
     external: true
+
+volumes:
+  db-data:
