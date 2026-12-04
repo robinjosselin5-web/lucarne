@@ -1,5 +1,5 @@
 // Import Faker library for generating fake data
-import { faker } from "@faker-js/faker";
+import { fakerFR as faker } from "@faker-js/faker";
 
 import type { Faker } from "@faker-js/faker";
 
@@ -43,7 +43,7 @@ abstract class AbstractSeeder implements SeederOptions {
     this.faker = faker;
   }
 
-  async #doInsert(data: { refName?: string } & object) {
+  async #doInsert(data: { refName?: string } & Record<string, unknown>) {
     // Extract ref name (if it exists)
     const { refName, ...values } = data;
 
@@ -65,11 +65,11 @@ abstract class AbstractSeeder implements SeederOptions {
     }
   }
 
-  insert(data: { refName?: string } & object) {
+  insert(data: { refName?: string } & Record<string, unknown>) {
     this.promises.push(this.#doInsert(data));
   }
 
-  run() {
+  run(): void | Promise<void> {
     throw new Error("You must implement this function");
   }
 

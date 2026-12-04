@@ -1,18 +1,22 @@
-// Load environment variables from .env file
+// Charge les variables d'environnement depuis le fichier .env
 import "dotenv/config";
+import { checkEnv } from "./config/checkEnv";
 
-// Check database connection
-// Note: This is optional and can be removed if the database connection
-// is not required when starting the application
+// Vérifie les variables d'environnement
+checkEnv();
+
+// Vérifie la connexion à la base de données
+// Note : cette étape est facultative et peut être supprimée si la connexion
+// à la base de données n'est pas requise au démarrage de l'application
 import "../database/checkConnection";
 
-// Import the Express application from ./app
+// Importe l'application Express depuis ./app
 import app from "./app";
 
-// Get the port from the environment variables
+// Récupère le port depuis les variables d'environnement
 const port = process.env.APP_PORT;
 
-// Start the server and listen on the specified port
+// Démarre le serveur et écoute sur le port spécifié
 app
   .listen(port, () => {
     console.info(`Server is listening on port ${port}`);

@@ -1,0 +1,28 @@
+{
+  "common": {
+    "nav": {
+      "games": "Games",
+      "results": "Results",
+      "contact": "Contact",
+      "signIn": "Sign in",
+      "signUp": "Sign up",
+      "becomeContributor": "Become a contributor",
+      "account": "My account",
+      "admin": "Administration"
+    },
+    "menu": { "open": "Open menu", "close": "Close menu" },
+    "footer": {
+      "legalNotice": "Legal notice",
+      "terms": "Terms of use",
+      "contact": "Contact"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "This page does not exist or has been moved.",
+      "back": "Back to games"
+    }
+  },
+  "games": {
+    "upcoming": { "title": "Upcoming games" }
+  }
+}
