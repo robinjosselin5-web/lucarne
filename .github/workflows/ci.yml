@@ -6,9 +6,10 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [develop]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 # Un nouveau push sur une PR annule l'exécution précédente, devenue inutile.
 # Sur main/develop, on laisse chaque exécution aller au bout.
