@@ -10,7 +10,7 @@ on:
 
 # Un seul déploiement à la fois, et on n'interrompt jamais un déploiement en cours.
 concurrency:
-  group: deploy-production
+  group: deploy-main
   cancel-in-progress: false
 
 permissions:
@@ -51,35 +51,8 @@ jobs:
           cache-to: type=gha,mode=max
 
   deploy:
-    name: Déployer sur le VPS
+    name: Production
     needs: publish
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: production
-      url: https://lucarne.team
-    steps:
-      - name: Préparer la connexion SSH
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-      - name: Déployer
-        env:
-          IMAGE: ${{ needs.publish.outputs.image }}
-          SSH_HOST: ${{ vars.SSH_HOST }}
-        run: |
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "deploy@$SSH_HOST" \
-            "cd /opt/lucarne \
-             && sed -i 's|^APP_IMAGE=.*|APP_IMAGE=$IMAGE|' .env \
-             && docker compose pull app \
-             && docker compose up -d --wait --wait-timeout 120 \
-             && docker image prune -af"
-
-      - name: Vérifier que le site répond
-        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors https://lucarne.team/api/health
+    uses: ./.github/workflows/deploy-to-vps.yml
+    with:
+      image: ${{ needs.publish.outputs.image }}
