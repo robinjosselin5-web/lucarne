@@ -8,6 +8,7 @@ on:
   push:
     branches: [develop]
   pull_request:
+    types: [opened, edited, synchronize, reopened]
   workflow_dispatch:
   workflow_call:
 
@@ -114,19 +115,13 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
       - run: npm ci
       - name: Nom de la branche
         env:
           BRANCH_NAME: ${{ github.head_ref }}
         run: npx validate-branch-name -t "$BRANCH_NAME"
-      - name: Messages de commit
+      - name: Titre de la PR (= message du commit après squash)
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx commitlint
