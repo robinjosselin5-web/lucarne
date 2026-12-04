@@ -55,4 +55,5 @@ jobs:
       - name: Résumé
         env:
           IMAGE: ${{ inputs.image }}
-        run: echo "### En production : \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "### En production : \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
