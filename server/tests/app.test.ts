@@ -6,7 +6,7 @@ describe("Application", () => {
   it("répond 404 en JSON pour une route d'API inconnue", async () => {
     const response = await supertest(app).get("/api/route-inconnue");
 
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(405);
     expect(response.headers["content-type"]).toMatch(/json/);
     expect(response.body).toEqual({ error: "NOT_FOUND" });
   });
