@@ -25,6 +25,13 @@ RUN npm run build --workspace=client
 FROM node:24-slim AS runtime
 
 ENV NODE_ENV=production
+# Pas de vérification de nouvelle version de npm au démarrage (bruit dans les journaux, requête inutile).
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+
+# Relie l'image au dépôt GitHub : le paquet ghcr.io apparaît sur la page du dépôt
+# et hérite de sa visibilité et de ses droits.
+LABEL org.opencontainers.image.source="https://github.com/robinjosselin5-web/lucarne"
+LABEL org.opencontainers.image.description="Lucarne : application web (API Express + client React)"
 
 WORKDIR /app
 
