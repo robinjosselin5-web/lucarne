@@ -1,0 +1,53 @@
+# Retour arrière manuel : remet en production une image déjà publiée sur ghcr.io.
+# Actions → Rollback → Run workflow (branche main) → hash court de la version voulue.
+
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Hash court (7 caractères) de la version à remettre en production
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Vérifier la version demandée
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    steps:
+      - name: Format du hash
+        id: image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^[0-9a-f]{7}$ ]]; then
+            echo "::error::« $TAG » n'est pas un hash court (7 caractères hexadécimaux)."
+            exit 1
+          fi
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:$TAG" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: L'image existe sur ghcr.io
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: docker manifest inspect "$IMAGE" > /dev/null
+
+  deploy:
+    name: Production
+    needs: check
+    uses: ./.github/workflows/deploy-to-vps.yml
+    with:
+      image: ${{ needs.check.outputs.image }}
