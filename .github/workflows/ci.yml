@@ -1,0 +1,85 @@
+# Intégration continue : lint, types et tests à chaque push sur main/develop
+# et à chaque pull request. Les valeurs ci-dessous sont jetables (base de test
+# créée puis détruite avec la machine) : ce ne sont pas des secrets.
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+# Un nouveau push sur une PR annule l'exécution précédente, devenue inutile.
+# Sur main/develop, on laisse chaque exécution aller au bout.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Le jeton GITHUB_TOKEN de ce workflow ne peut que lire le dépôt.
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint et types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check:ci
+
+  test-client:
+    name: Tests client
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test --workspace=client
+
+  test-server:
+    name: Tests serveur
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root_ci
+          MYSQL_DATABASE: lucarne_test
+          MYSQL_USER: lucarne
+          MYSQL_PASSWORD: lucarne_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_ci --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      NODE_ENV: test
+      APP_PORT: 3311
+      APP_SECRET: secret_de_ci_uniquement
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: lucarne
+      DB_PASSWORD: lucarne_ci
+      DB_NAME: lucarne_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test --workspace=server
