@@ -1,0 +1,28 @@
+{
+  "common": {
+    "nav": {
+      "games": "Matchs",
+      "results": "Résultats",
+      "contact": "Contact",
+      "signIn": "Connexion",
+      "signUp": "Inscription",
+      "becomeContributor": "Devenir contributeur",
+      "account": "Mon compte",
+      "admin": "Administration"
+    },
+    "menu": { "open": "Ouvrir le menu", "close": "Fermer le menu" },
+    "footer": {
+      "legalNotice": "Mentions légales",
+      "terms": "CGU",
+      "contact": "Contact"
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "text": "Cette page n'existe pas ou a été déplacée.",
+      "back": "Retour aux matchs"
+    }
+  },
+  "games": {
+    "upcoming": { "title": "Matchs à venir" }
+  }
+}

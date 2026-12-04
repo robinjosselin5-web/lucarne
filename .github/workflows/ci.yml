@@ -1,0 +1,132 @@
+# Intégration continue : lint, types et tests à chaque push sur main/develop
+# et à chaque pull request. Les valeurs ci-dessous sont jetables (base de test
+# créée puis détruite avec la machine) : ce ne sont pas des secrets.
+
+name: CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+# Un nouveau push sur une PR annule l'exécution précédente, devenue inutile.
+# Sur main/develop, on laisse chaque exécution aller au bout.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Le jeton GITHUB_TOKEN de ce workflow ne peut que lire le dépôt.
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint et types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check:ci
+
+  test-client:
+    name: Tests client
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test --workspace=client
+
+  test-server:
+    name: Tests serveur
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root_ci
+          MYSQL_DATABASE: lucarne_test
+          MYSQL_USER: lucarne
+          MYSQL_PASSWORD: lucarne_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_ci --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      NODE_ENV: test
+      APP_PORT: 3311
+      APP_SECRET: secret_de_ci_uniquement
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: lucarne
+      DB_PASSWORD: lucarne_ci
+      DB_NAME: lucarne_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test --workspace=server
+      
+  docker:
+    name: Build Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: lucarne:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Aucun fichier .env dans l'image
+        run: |
+          if docker run --rm lucarne:ci sh -c "ls -a /app /app/client /app/server" | grep -q "\.env"; then
+            echo "Un fichier .env a été copié dans l'image : vérifier .dockerignore"
+            exit 1
+          fi
+
+  conventions:
+    name: Conventions (branche et commits)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Nom de la branche
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: npx validate-branch-name -t "$BRANCH_NAME"
+      - name: Messages de commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose

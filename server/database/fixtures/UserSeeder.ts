@@ -1,28 +1,54 @@
+import argon2 from "argon2";
 import AbstractSeeder from "./AbstractSeeder";
+
+// Mot de passe commun aux comptes de démonstration (développement uniquement).
+export const DEMO_PASSWORD = "admin";
 
 class UserSeeder extends AbstractSeeder {
   constructor() {
-    // Call the constructor of the parent class (AbstractSeeder) with appropriate options
     super({ table: "user", truncate: true });
   }
 
-  // The run method - Populate the 'user' table with fake data
+  async run() {
+    const password = await argon2.hash(DEMO_PASSWORD);
+    const termsAcceptedAt = new Date();
 
-  run() {
-    // Generate and insert fake data into the 'user' table
-    for (let i = 0; i < 10; i += 1) {
-      // Generate fake user data
-      const fakeUser = {
-        email: this.faker.internet.email(), // Generate a fake email using faker library
-        password: this.faker.internet.password(), // Generate a fake password using faker library
-        refName: `user_${i}`, // Create a reference name for the user
-      };
+    const accounts = [
+      {
+        refName: "user_admin",
+        pseudo: "admin",
+        email: "admin@lucarne.test",
+        role: "admin",
+      },
+      {
+        refName: "user_contributor",
+        pseudo: "contributeur",
+        email: "contributeur@lucarne.test",
+        role: "contributor",
+      },
+      {
+        refName: "user_member",
+        pseudo: "membre",
+        email: "membre@lucarne.test",
+        role: "user",
+      },
+    ];
 
-      // Insert the fakeUser data into the 'user' table
-      this.insert(fakeUser); // insert into user(email, password) values (?, ?)
+    for (const account of accounts) {
+      this.insert({ ...account, password, terms_accepted_at: termsAcceptedAt });
+    }
+
+    for (let i = 0; i < 5; i += 1) {
+      this.insert({
+        refName: `user_${i}`,
+        pseudo: this.faker.internet.username(),
+        email: `membre${i}@lucarne.test`,
+        password,
+        role: "user",
+        terms_accepted_at: termsAcceptedAt,
+      });
     }
   }
 }
 
-// Export the UserSeeder class
 export default UserSeeder;

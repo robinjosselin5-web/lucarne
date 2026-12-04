@@ -1,4 +1,4 @@
 {
-  "pattern": ".*",
-  "errorMsg": "Oopsie! You didn't respect branch naming convention. Use 'git branch -m <new-name>' to rename your branch."
+  "pattern": "^(main|develop|feature/US-[0-9]{2}-[a-z0-9-]+|fix/[a-z0-9-]+)$",
+  "errorMsg": "Oopsie! Nom de branche invalide. Utilisez main, develop, feature/US-XX-sujet ou fix/sujet. Pour renommer : git branch -m <nouveau-nom>"
 }
