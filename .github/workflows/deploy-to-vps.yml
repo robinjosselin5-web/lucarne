@@ -1,46 +1,8 @@
-# Déploie une image donnée sur le VPS de production.
-# Appelé par deploy.yml (nouvelle version) et rollback.yml (version précédente).
-
-name: Deploy to VPS
-
-on:
-  workflow_call:
-    inputs:
-      image:
-        description: Image complète à déployer (ghcr.io/…:<hash>)
-        required: true
-        type: string
-
-permissions:
-  contents: read
-
-jobs:
-  deploy:
-    name: Déployer sur le VPS
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: production
-      url: https://lucarne.team
-    # Jamais deux déploiements (ou un déploiement et un retour arrière) en même temps sur le VPS.
-    concurrency:
-      group: production-vps
-      cancel-in-progress: false
     steps:
       - name: Préparer la connexion SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-      - name: Déployer
-        env:
-          IMAGE: ${{ inputs.image }}
-          SSH_HOST: ${{ vars.SSH_HOST }}
         run: |
           if [ -z "$SSH_PRIVATE_KEY" ] || [ -z "$SSH_KNOWN_HOSTS" ]; then
             echo "::error::Secrets SSH vides : vérifier l'environnement production et 'secrets: inherit' chez l'appelant."
@@ -52,6 +14,18 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           echo "Serveur attendu :"
           ssh-keygen -lf ~/.ssh/known_hosts
+
+      - name: Déployer
+        env:
+          IMAGE: ${{ inputs.image }}
+          SSH_HOST: ${{ vars.SSH_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "deploy@$SSH_HOST" \
+            "cd /opt/lucarne \
+             && sed -i 's|^APP_IMAGE=.*|APP_IMAGE=$IMAGE|' .env \
+             && docker compose pull app \
+             && docker compose up -d --wait --wait-timeout 120 \
+             && docker image prune -af"
 
       - name: Vérifier que le site répond
         run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors https://lucarne.team/api/health
