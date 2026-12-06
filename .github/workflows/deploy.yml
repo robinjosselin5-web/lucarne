@@ -52,8 +52,8 @@ jobs:
 
   deploy:
     name: Production
-    needs: publish            # (needs: check dans rollback.yml)
+    needs: publish
     uses: ./.github/workflows/deploy-to-vps.yml
     with:
-      image: ${{ needs.publish.outputs.image }}   # (needs.check… dans rollback.yml)
+      image: ${{ needs.publish.outputs.image }}
     secrets: inherit
