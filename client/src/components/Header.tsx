@@ -7,8 +7,7 @@ import { useLang } from "../routes/useLang";
 
 type Role = "visitor" | "member" | "contributor" | "admin";
 
-// "admin" n'est pas dans la table : l'administration n'a pas de chemin traduit
-type NavItem = { page: PageKey | "admin"; labelKey: string };
+type NavItem = { page: PageKey; labelKey: string };
 
 const links: Record<Role, NavItem[]> = {
   visitor: [
@@ -36,7 +35,7 @@ const links: Record<Role, NavItem[]> = {
     { page: "results", labelKey: "nav.results" },
     { page: "contact", labelKey: "nav.contact" },
     { page: "account", labelKey: "nav.account" },
-    { page: "admin", labelKey: "nav.admin" },
+    { page: "adminScores", labelKey: "nav.admin" },
   ],
 };
 
@@ -74,7 +73,7 @@ function Header() {
         {links[role].map((link) => (
           <NavLink
             key={link.page}
-            to={link.page === "admin" ? "/admin" : pathTo(link.page, lang)}
+            to={pathTo(link.page, lang)}
             className={({ isActive }) =>
               isActive ? "text-lucarne" : "text-ink"
             }
