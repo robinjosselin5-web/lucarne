@@ -32,6 +32,11 @@ const pages: Record<PageKey, ReactElement> = {
   contact: <ContactPage />,
   terms: <TermsPage />,
   legalNotice: <LegalNoticePage />,
+  adminScores: <AdminScoresPage />,
+  adminGames: <AdminGamesPage />,
+  adminTeams: <AdminTeamsPage />,
+  adminMessages: <AdminMessagesPage />,
+  adminRequests: <AdminRequestsPage />,
 };
 
 // Pour chaque langue : /fr/... et /en/...
