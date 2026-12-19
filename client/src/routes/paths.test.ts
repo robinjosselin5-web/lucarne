@@ -45,4 +45,12 @@ describe("pathTo", () => {
   it("donne /en/legal-notice pour les mentions légales en anglais", () => {
     expect(pathTo("legalNotice", "en")).toBe("/en/legal-notice");
   });
+
+  it("donne /fr/admin/matchs pour admin fr", () => {
+    expect(pathTo("adminGames", "fr")).toBe("/fr/admin/matchs");
+  });
+
+  it("donne /en/admin/requests pour admin request en", () => {
+    expect(pathTo("adminRequests", "en")).toBe("/en/admin/requests");
+  });
 });

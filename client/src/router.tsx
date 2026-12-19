@@ -32,6 +32,11 @@ const pages: Record<PageKey, ReactElement> = {
   contact: <ContactPage />,
   terms: <TermsPage />,
   legalNotice: <LegalNoticePage />,
+  adminScores: <AdminScoresPage />,
+  adminGames: <AdminGamesPage />,
+  adminTeams: <AdminTeamsPage />,
+  adminMessages: <AdminMessagesPage />,
+  adminRequests: <AdminRequestsPage />,
 };
 
 // Pour chaque langue : /fr/... et /en/...
@@ -40,6 +45,10 @@ const localizedRoutes: RouteObject[] = languages.map((lang) => ({
   handle: { lang },
   children: [
     { index: true, element: <Navigate to={pathTo("games", lang)} replace /> },
+    {
+      path: "admin",
+      element: <Navigate to={pathTo("adminScores", lang)} replace />,
+    },
     ...(Object.keys(paths) as PageKey[]).map((page) => ({
       path: paths[page][lang],
       element: pages[page],
@@ -59,18 +68,6 @@ const router = createBrowserRouter([
         element: <Navigate to={pathTo("games", detectBrowserLang())} replace />,
       },
       ...localizedRoutes,
-      {
-        path: "admin",
-        handle: { lang: "fr", fixedLang: true },
-        children: [
-          { index: true, element: <Navigate to="/admin/scores" replace /> },
-          { path: "scores", element: <AdminScoresPage /> },
-          { path: "games", element: <AdminGamesPage /> },
-          { path: "messages", element: <AdminMessagesPage /> },
-          { path: "requests", element: <AdminRequestsPage /> },
-          { path: "teams", element: <AdminTeamsPage /> },
-        ],
-      },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

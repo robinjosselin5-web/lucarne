@@ -10,16 +10,12 @@ const languageNames: Record<Lang, string> = {
   en: "English",
 };
 
-type RouteHandle = { page?: PageKey; fixedLang?: boolean } | undefined;
+type RouteHandle = { page?: PageKey } | undefined;
 
 function LanguageSwitcher() {
   const lang = useLang();
   const { t } = useTranslation();
   const matches = useMatches();
-
-  if (matches.some((match) => (match.handle as RouteHandle)?.fixedLang)) {
-    return null;
-  }
 
   const current = matches[matches.length - 1];
   const page = (current.handle as RouteHandle)?.page ?? "games";

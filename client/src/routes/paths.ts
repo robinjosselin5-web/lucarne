@@ -14,6 +14,11 @@ export const paths = {
   contact: { fr: "contact", en: "contact" },
   terms: { fr: "cgu", en: "terms" },
   legalNotice: { fr: "mentions-legales", en: "legal-notice" },
+  adminScores: { fr: "admin/scores", en: "admin/scores" },
+  adminRequests: { fr: "admin/demandes", en: "admin/requests" },
+  adminTeams: { fr: "admin/equipes", en: "admin/teams" },
+  adminGames: { fr: "admin/matchs", en: "admin/games" },
+  adminMessages: { fr: "admin/messages", en: "admin/messages" },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type PageKey = keyof typeof paths;
