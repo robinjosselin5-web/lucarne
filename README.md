@@ -74,6 +74,7 @@ npm run db:migrate   # crée les tables
 npm run db:seed      # données de démonstration
 npm run dev          # client : http://localhost:3000 — API : http://localhost:3310
 ```
+Comptes de démonstration créés par `npm run db:seed` (local uniquement, jamais en production) : `admin@lucarne.test`, `contributeur@lucarne.test`, `membre@lucarne.test`. Le mot de passe est défini dans `server/database/fixtures/UserSeeder.ts`.
 
 ## Commandes
 
