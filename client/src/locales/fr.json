@@ -10,6 +10,7 @@
       "account": "Mon compte",
       "admin": "Administration"
     },
+    "language": { "label": "Choix de la langue" },
     "menu": { "open": "Ouvrir le menu", "close": "Fermer le menu" },
     "footer": {
       "legalNotice": "Mentions légales",
